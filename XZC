@@ -1,0 +1,238 @@
+-- God Battlefield V1 - Created by playpro_100
+local success, Reyfield = pcall(function()
+   return loadstring(game:HttpGet('https://sirius.menu/reyfield'))()
+end)
+
+if not success or not Reyfield then
+   warn("Failed to load Reyfield UI. Please check your internet or executor.")
+   return
+end
+
+-- Create Main Window
+local Window = Reyfield:CreateWindow({
+   Name = "👑 God Battlefield V1 | God UI",
+   LoadingTitle = "Loading God Powers V1...",
+   LoadingSubtitle = "Created by playpro_100",
+   ConfigurationSaving = {
+      Enabled = true,
+      FolderName = "GodBattlefield_V1",
+      FileName = "Config"
+   },
+   Discord = {
+      Enabled = false,
+      Invite = "",
+      RememberJoins = true
+   },
+   KeySystem = false,
+})
+
+-- Control Variables
+local GodModeEnabled = false
+local PunchMultiplier = 1
+local GodPunchEnabled = false
+local TargetPlayerName = ""
+local TargetLockEnabled = false
+
+--------------------------------------------------------------------------------
+-- Tab 1: Main (Combat & Movement)
+--------------------------------------------------------------------------------
+local MainTab = Window:CreateTab("⚔️ Main", "swords")
+local MainSection = MainTab:CreateSection("Combat & Movement System")
+
+-- Real God Mode
+MainTab:CreateToggle({
+   Name = "Real God Mode / Infinite Health",
+   CurrentValue = false,
+   Flag = "GodModeToggle",
+   Callback = function(Value)
+      GodModeEnabled = Value
+      if GodModeEnabled then
+         task.spawn(function()
+            while GodModeEnabled do
+               task.wait(0.1)
+               pcall(function()
+                  local char = game.Players.LocalPlayer.Character
+                  if char and char:FindFirstChild("Humanoid") then
+                     char.Humanoid.Health = char.Humanoid.MaxHealth
+                  end
+               end)
+            end
+         end)
+      end
+   end,
+})
+
+MainTab:CreateSlider({
+   Name = "WalkSpeed",
+   Range = {16, 300},
+   Increment = 1,
+   Suffix = "Speed",
+   CurrentValue = 16,
+   Flag = "SpeedSlider",
+   Callback = function(Value)
+      pcall(function()
+         game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = Value
+      end)
+   end,
+})
+
+MainTab:CreateSlider({
+   Name = "JumpPower",
+   Range = {50, 400},
+   Increment = 5,
+   Suffix = "Power",
+   CurrentValue = 50,
+   Flag = "JumpSlider",
+   Callback = function(Value)
+      pcall(function()
+         game.Players.LocalPlayer.Character.Humanoid.JumpPower = Value
+         game.Players.LocalPlayer.Character.Humanoid.UseJumpPower = true
+      end)
+   end,
+})
+
+--------------------------------------------------------------------------------
+-- Tab 2: God Punch & Strength
+--------------------------------------------------------------------------------
+local CombatTab = Window:CreateTab("🥊 God Punch", "swords")
+local CombatSection = CombatTab:CreateSection("Punch Power Customization")
+
+CombatTab:CreateToggle({
+   Name = "Enable Extreme Punch",
+   CurrentValue = false,
+   Flag = "GodPunchToggle",
+   Callback = function(Value)
+      GodPunchEnabled = Value
+   end,
+})
+
+CombatTab:CreateSlider({
+   Name = "Damage Multiplier",
+   Range = {1, 50},
+   Increment = 1,
+   Suffix = "x",
+   CurrentValue = 1,
+   Flag = "PunchPowerSlider",
+   Callback = function(Value)
+      PunchMultiplier = Value
+   end,
+})
+
+--------------------------------------------------------------------------------
+-- Tab 3: Target Lock System
+--------------------------------------------------------------------------------
+local TeleportTab = Window:CreateTab("⚡ Target Lock", "map")
+local TPSection = TeleportTab:CreateSection("Player Targeting System")
+
+TeleportTab:CreateInput({
+   Name = "Enter Target Player Name",
+   PlaceholderText = "Type full or partial name (e.g., Player1)",
+   RemoveTextAfterFocusLost = false,
+   Callback = function(Text)
+      TargetPlayerName = Text
+   end,
+})
+
+TeleportTab:CreateToggle({
+   Name = "Enable Auto Target Lock / Follow",
+   CurrentValue = false,
+   Flag = "TargetLockToggle",
+   Callback = function(Value)
+      TargetLockEnabled = Value
+      if TargetLockEnabled then
+         task.spawn(function()
+            while TargetLockEnabled do
+               task.wait(0.05)
+               pcall(function()
+                  if TargetPlayerName ~= "" then
+                     for _, player in ipairs(game.Players:GetPlayers()) do
+                        if player ~= game.Players.LocalPlayer and string.sub(string.lower(player.Name), 1, string.len(TargetPlayerName)) == string.lower(TargetPlayerName) then
+                           if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+                              local localChar = game.Players.LocalPlayer.Character
+                              if localChar and localChar:FindFirstChild("HumanoidRootPart") then
+                                 localChar.HumanoidRootPart.CFrame = player.Character.HumanoidRootPart.CFrame * CFrame.new(0, 0, 3)
+                              end
+                           end
+                        end
+                     end
+                  end
+               end)
+            end
+         end)
+      end
+   end,
+})
+
+TeleportTab:CreateButton({
+   Name = "Teleport to Target Instantly (Once)",
+   Callback = function()
+      pcall(function()
+         if TargetPlayerName ~= "" then
+            for _, player in ipairs(game.Players:GetPlayers()) do
+               if player ~= game.Players.LocalPlayer and string.sub(string.lower(player.Name), 1, string.len(TargetPlayerName)) == string.lower(TargetPlayerName) then
+                  if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+                     game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = player.Character.HumanoidRootPart.CFrame * CFrame.new(0, 0, 3)
+                  end
+               end
+            end
+         end
+      end)
+   end,
+})
+
+--------------------------------------------------------------------------------
+-- Tab 4: Visuals / ESP
+--------------------------------------------------------------------------------
+local VisualTab = Window:CreateTab("👁️ Visuals", "eye")
+local VisualSection = VisualTab:CreateSection("Player ESP")
+
+VisualTab:CreateToggle({
+   Name = "Enable/Disable Name ESP",
+   CurrentValue = false,
+   Flag = "ESPNameToggle",
+   Callback = function(Value)
+      if Value then
+         for _, player in ipairs(game.Players:GetPlayers()) do
+            if player ~= game.Players.LocalPlayer and player.Character and player.Character:FindFirstChild("Head") then
+               if not player.Character.Head:FindFirstChild("GodESP") then
+                  local bill = Instance.new("BillboardGui", player.Character.Head)
+                  bill.Name = "GodESP"
+                  bill.Size = UDim2.new(0, 100, 0, 50)
+                  bill.AlwaysOnTop = true
+                  
+                  local text = Instance.new("TextLabel", bill)
+                  text.Size = UDim2.new(1, 0, 1, 0)
+                  text.BackgroundTransparency = 1
+                  text.Text = player.Name
+                  text.TextColor3 = Color3.fromRGB(255, 215, 0)
+                  text.TextSize = 14
+                  text.Font = Enum.Font.SourceSansBold
+               end
+            end
+         end
+      else
+         for _, player in ipairs(game.Players:GetPlayers()) do
+            if player.Character and player.Character:FindFirstChild("Head") then
+               local esp = player.Character.Head:FindFirstChild("GodESP")
+               if esp then esp:Destroy() end
+            end
+         end
+      end
+   end,
+})
+
+--------------------------------------------------------------------------------
+-- Tab 5: Settings
+--------------------------------------------------------------------------------
+local SettingsTab = Window:CreateTab("⚙️ Settings", "settings")
+local SettingsSection = SettingsTab:CreateSection("UI Management")
+
+SettingsTab:CreateButton({
+   Name = "Unload UI",
+   Callback = function()
+      Reyfield:Destroy()
+   end,
+})
+
+-- Load saved configuration
+Reyfield:LoadConfiguration()
